@@ -1,0 +1,578 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+
+  /* Typography */
+  --font-display-family:
+    'Manrope Variable', 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans-family:
+    'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif;
+
+  /* Light Theme — Clean Neutral Surfaces (~90%) + Deep Purple + Pink Accent */
+  --bg-canvas: #faf9fc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f3f1f7;
+  --bg-elevated: #ffffff;
+
+  /* Borders */
+  --border-default: #e5e2ec;
+  --border-strong: #cfc9db;
+
+  /* Text */
+  --text-primary: #211d32;
+  --text-secondary: #5b5670;
+  --text-muted: #66607a;
+
+  /* Brand Purple & Pink Accent */
+  --accent: #21105d;
+  --accent-hover: #4b32b3;
+  --accent-interactive: #4b32b3;
+  --accent-subtle: #f1eefb;
+  --accent-border: #d4cbf2;
+  --accent-fg: #ffffff;
+  --pink: #ef4c9b;
+  --pink-subtle: #fdf0f6;
+  --focus-ring: #4b32b3;
+
+  /* Brand Mark */
+  --brand-mark-bg: #21105d;
+  --brand-mark-fg: #faf9fc;
+  --brand-mark-accent: #ef4c9b;
+
+  /* Deep Purple Document Cover (consistent authoritative header in both themes) */
+  --brief-cover-bg: #21105d;
+  --brief-cover-surface: #2d1878;
+  --brief-cover-border: #432b96;
+  --brief-cover-text: #faf9fc;
+  --brief-cover-muted: #d2c8f0;
+  --brief-cover-accent: #ef4c9b;
+
+  /* Independent Semantic Status Colours — Light */
+  --status-confirmed-text: #166534;
+  --status-confirmed-bg: #ecfdf3;
+  --status-confirmed-border: #bbf0cf;
+  --status-confirmed-accent: #16a34a;
+
+  --status-unclear-text: #92400e;
+  --status-unclear-bg: #fff7e6;
+  --status-unclear-border: #f3d394;
+  --status-unclear-accent: #d97706;
+
+  --status-missing-text: #b91c1c;
+  --status-missing-bg: #fef0f0;
+  --status-missing-border: #f4c2c2;
+  --status-missing-accent: #dc2626;
+
+  --status-assumption-text: #4b32b3;
+  --status-assumption-bg: #f1eefb;
+  --status-assumption-border: #cfc4f1;
+  --status-assumption-accent: #6c52cf;
+
+  /* Warning aliases unsupported assumption / caution callout */
+  --status-warning-text: var(--status-assumption-text);
+  --status-warning-bg: var(--status-assumption-bg);
+  --status-warning-border: var(--status-assumption-border);
+  --status-warning-accent: var(--status-assumption-accent);
+
+  /* Error unified with missing palette */
+  --status-error-text: var(--status-missing-text);
+  --status-error-bg: var(--status-missing-bg);
+  --status-error-border: var(--status-missing-border);
+  --status-error-accent: var(--status-missing-accent);
+
+  /* Selection, Ambient & Elevation */
+  --selection-bg: #e4ddfa;
+  --selection-text: #21105d;
+  --ambient-dot: rgba(75, 50, 179, 0.085);
+  --float-tint-purple: rgba(75, 50, 179, 0.065);
+  --float-tint-pink: rgba(239, 76, 155, 0.07);
+  --shimmer-base: #efecf6;
+  --shimmer-highlight: rgba(75, 50, 179, 0.12);
+  --shadow-card: 0 1px 2px rgba(33, 29, 50, 0.04);
+  --shadow-hover: 0 6px 20px -10px rgba(33, 16, 93, 0.14), 0 2px 6px -2px rgba(33, 29, 50, 0.05);
+  --shadow-elevated: 0 2px 6px rgba(33, 29, 50, 0.04), 0 16px 36px -22px rgba(33, 16, 93, 0.16);
+  --shadow-dialog: 0 24px 52px -16px rgba(33, 16, 93, 0.25);
+  --backdrop-scrim: rgba(22, 18, 38, 0.42);
+}
+
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Dark Theme — Deep Midnight Purple + Soft Purple + Pink Accent */
+  --bg-canvas: #100d1b;
+  --bg-surface: #191529;
+  --bg-subtle: #141022;
+  --bg-elevated: #211c35;
+
+  /* Borders */
+  --border-default: #383149;
+  --border-strong: #4e4566;
+
+  /* Text */
+  --text-primary: #f7f5fc;
+  --text-secondary: #b9b3ca;
+  --text-muted: #9b93b2;
+
+  /* Brand Purple & Pink Accent */
+  --accent: #a995ff;
+  --accent-hover: #b7a5ff;
+  --accent-interactive: #b7a5ff;
+  --accent-subtle: #251e40;
+  --accent-border: #4a3f78;
+  --accent-fg: #100d1b;
+  --pink: #f17db7;
+  --pink-subtle: #33192b;
+  --focus-ring: #b7a5ff;
+
+  /* Brand Mark */
+  --brand-mark-bg: #a995ff;
+  --brand-mark-fg: #100d1b;
+  --brand-mark-accent: #f17db7;
+
+  /* Deep Purple Document Cover */
+  --brief-cover-bg: #1e124d;
+  --brief-cover-surface: #2b1a6b;
+  --brief-cover-border: #432e8f;
+  --brief-cover-text: #f7f5fc;
+  --brief-cover-muted: #cbc2eb;
+  --brief-cover-accent: #f17db7;
+
+  /* Independent Semantic Status Colours — Dark */
+  --status-confirmed-text: #86efac;
+  --status-confirmed-bg: #11291d;
+  --status-confirmed-border: #1e4d35;
+  --status-confirmed-accent: #4ade80;
+
+  --status-unclear-text: #fcd34d;
+  --status-unclear-bg: #2a2010;
+  --status-unclear-border: #5a4219;
+  --status-unclear-accent: #fbbf24;
+
+  --status-missing-text: #fca5a5;
+  --status-missing-bg: #2e1519;
+  --status-missing-border: #61262e;
+  --status-missing-accent: #f87171;
+
+  --status-assumption-text: #d4c9ff;
+  --status-assumption-bg: #241c42;
+  --status-assumption-border: #4b3c7d;
+  --status-assumption-accent: #a995ff;
+
+  --status-warning-text: var(--status-assumption-text);
+  --status-warning-bg: var(--status-assumption-bg);
+  --status-warning-border: var(--status-assumption-border);
+  --status-warning-accent: var(--status-assumption-accent);
+
+  --status-error-text: var(--status-missing-text);
+  --status-error-bg: var(--status-missing-bg);
+  --status-error-border: var(--status-missing-border);
+  --status-error-accent: var(--status-missing-accent);
+
+  /* Selection, Ambient & Elevation */
+  --selection-bg: #3b2d6d;
+  --selection-text: #f7f5fc;
+  --ambient-dot: rgba(169, 149, 255, 0.11);
+  --float-tint-purple: rgba(169, 149, 255, 0.08);
+  --float-tint-pink: rgba(241, 125, 183, 0.07);
+  --shimmer-base: #211c35;
+  --shimmer-highlight: rgba(169, 149, 255, 0.16);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-hover: 0 8px 24px -10px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(169, 149, 255, 0.12);
+  --shadow-elevated: 0 2px 6px rgba(0, 0, 0, 0.42), 0 18px 38px -20px rgba(0, 0, 0, 0.72);
+  --shadow-dialog: 0 24px 56px -14px rgba(0, 0, 0, 0.82);
+  --backdrop-scrim: rgba(7, 5, 14, 0.7);
+}
+
+@theme inline {
+  --font-display: var(--font-display-family);
+  --font-sans: var(--font-sans-family);
+
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-elevated: var(--bg-elevated);
+
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-interactive: var(--accent-interactive);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-border: var(--accent-border);
+  --color-accent-fg: var(--accent-fg);
+
+  --color-pink: var(--pink);
+  --color-pink-subtle: var(--pink-subtle);
+
+  --color-brief-cover: var(--brief-cover-bg);
+  --color-brief-cover-surface: var(--brief-cover-surface);
+  --color-brief-cover-border: var(--brief-cover-border);
+  --color-brief-cover-text: var(--brief-cover-text);
+  --color-brief-cover-muted: var(--brief-cover-muted);
+  --color-brief-cover-accent: var(--brief-cover-accent);
+
+  --color-confirmed: var(--status-confirmed-text);
+  --color-confirmed-bg: var(--status-confirmed-bg);
+  --color-confirmed-border: var(--status-confirmed-border);
+  --color-confirmed-accent: var(--status-confirmed-accent);
+
+  --color-unclear: var(--status-unclear-text);
+  --color-unclear-bg: var(--status-unclear-bg);
+  --color-unclear-border: var(--status-unclear-border);
+  --color-unclear-accent: var(--status-unclear-accent);
+
+  --color-missing: var(--status-missing-text);
+  --color-missing-bg: var(--status-missing-bg);
+  --color-missing-border: var(--status-missing-border);
+  --color-missing-accent: var(--status-missing-accent);
+
+  --color-assumption: var(--status-assumption-text);
+  --color-assumption-bg: var(--status-assumption-bg);
+  --color-assumption-border: var(--status-assumption-border);
+  --color-assumption-accent: var(--status-assumption-accent);
+
+  --color-warning: var(--status-warning-text);
+  --color-warning-bg: var(--status-warning-bg);
+  --color-warning-border: var(--status-warning-border);
+  --color-warning-accent: var(--status-warning-accent);
+
+  --color-error: var(--status-error-text);
+  --color-error-bg: var(--status-error-bg);
+  --color-error-border: var(--status-error-border);
+  --color-error-accent: var(--status-error-accent);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-hover: var(--shadow-hover);
+  --shadow-elevated: var(--shadow-elevated);
+  --shadow-dialog: var(--shadow-dialog);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans-family);
+    font-size: 16px;
+    line-height: 1.5;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    text-align: start;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    transition:
+      background-color 220ms ease,
+      color 220ms ease;
+  }
+
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-text);
+  }
+
+  button,
+  a,
+  input,
+  textarea {
+    &:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* ================= Cohesive Motion System ================= */
+
+@keyframes br-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes br-float-slow-a {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(4deg);
+  }
+}
+
+@keyframes br-float-slow-b {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(12px) rotate(-5deg);
+  }
+}
+
+@keyframes br-float-slow-c {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes br-ambient-drift {
+  0% {
+    background-position: 0px 0px;
+  }
+  100% {
+    background-position: 36px 36px;
+  }
+}
+
+@keyframes br-shimmer-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+@keyframes br-skeleton-sweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes br-stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes br-pop {
+  0% {
+    transform: scale(0.86);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes br-spin-smooth {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes br-orbit-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.br-enter {
+  animation: br-fade-up 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.br-delay-1 {
+  animation-delay: 65ms;
+}
+
+.br-delay-2 {
+  animation-delay: 130ms;
+}
+
+.br-delay-3 {
+  animation-delay: 195ms;
+}
+
+.br-stage-transition {
+  animation: br-stage-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.br-pop {
+  animation: br-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.br-spin-ring {
+  animation: br-spin-smooth 1.8s linear infinite;
+}
+
+.br-orbit-reverse {
+  animation: br-orbit-reverse 3.2s linear infinite;
+}
+
+/* Subtle ambient dot texture behind hero */
+.br-ambient-texture {
+  background-image: radial-gradient(var(--ambient-dot) 1.25px, transparent 1.25px);
+  background-size: 28px 28px;
+  animation: br-ambient-drift 28s linear infinite;
+}
+
+@media (max-width: 639px) {
+  .br-ambient-texture {
+    animation: none;
+  }
+}
+
+.br-float-a {
+  animation: br-float-slow-a 10s ease-in-out infinite;
+}
+
+.br-float-b {
+  animation: br-float-slow-b 12.5s ease-in-out infinite;
+}
+
+.br-float-c {
+  animation: br-float-slow-c 8.5s ease-in-out infinite;
+}
+
+@media (max-width: 639px) {
+  .br-float-a,
+  .br-float-b,
+  .br-float-c {
+    animation-duration: 16s;
+  }
+}
+
+/* Indeterminate purple progress track (no fake percentage) */
+.br-loading-track {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--accent-subtle);
+}
+
+.br-loading-bar {
+  position: absolute;
+  inset-block: 0;
+  width: 34%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--accent-interactive),
+    var(--pink),
+    transparent
+  );
+  animation: br-shimmer-slide 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Skeleton placeholder shimmer */
+.br-skeleton {
+  background-color: var(--shimmer-base);
+  background-image: linear-gradient(
+    90deg,
+    var(--shimmer-base) 25%,
+    var(--shimmer-highlight) 50%,
+    var(--shimmer-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: br-skeleton-sweep 1.8s ease-in-out infinite;
+}
+
+/* Smooth checkbox tick pop */
+.br-checkbox:checked {
+  animation: br-pop 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Smooth viewport reveal (progressive enhancement) */
+.br-reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.br-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Surface theme transition helper */
+.br-surface-transition {
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    box-shadow 180ms ease,
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Native dialog styling & gentle reveal */
+dialog:modal {
+  overscroll-behavior: contain;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@starting-style {
+  dialog:modal {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: var(--backdrop-scrim);
+}
