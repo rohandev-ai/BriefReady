@@ -1,5 +1,5 @@
-import { useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react'
-import { AlertCircle, Check, Pencil, Printer, X } from 'lucide-react'
+import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { AlertCircle, Check, Pencil, X } from 'lucide-react'
 import type { AssumptionItem, ProjectBrief } from '../../types/analysis.ts'
 import {
   ACCEPTANCE_CRITERIA_HEADING,
@@ -99,7 +99,9 @@ export function ProjectBriefSection({
     }
   }
 
-  const commitSave = (field: BriefField) => {
+  const handleSave = (event: FormEvent<HTMLFormElement>, field: BriefField) => {
+    event.preventDefault()
+
     if (field === 'overview') {
       const trimmed = draftValue.trim()
       if (!trimmed) {
@@ -120,26 +122,11 @@ export function ProjectBriefSection({
     setDraftError(null)
   }
 
-  const handleSave = (event: FormEvent<HTMLFormElement>, field: BriefField) => {
-    event.preventDefault()
-    commitSave(field)
-  }
-
-  const handleEditKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>, field: BriefField) => {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      cancelEdit()
-    } else if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
-      event.preventDefault()
-      commitSave(field)
-    }
-  }
-
   const wasEdited = (field: BriefField) =>
     originalBrief ? isBriefFieldModified(originalBrief, brief, field) : false
 
   const renderSectionActions = (field: BriefField, title: string, getText: () => string) => (
-    <div className="no-print flex flex-wrap items-center gap-1">
+    <div className="flex flex-wrap items-center gap-1">
       {wasEdited(field) && (
         <span className="mr-1 rounded-md border border-border-strong bg-subtle px-2 py-0.5 text-sm text-ink-secondary">
           Edited
@@ -210,30 +197,19 @@ export function ProjectBriefSection({
             </dl>
           </div>
 
-          <div className="no-print flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => window.print()}
-              aria-label="Print or save project brief as PDF"
-              className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-brief-cover-border bg-brief-cover-surface px-3.5 py-2 text-sm font-medium text-brief-cover-text transition-colors hover:opacity-90"
-            >
-              <Printer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Print</span>
-            </button>
-            <CopyButton
-              getText={() => formatCompleteProjectBrief(brief, unsupportedAssumptions)}
-              ariaLabel="Copy complete project brief"
-              label="Copy full brief"
-              variant="on-cover"
-            />
-          </div>
+          <CopyButton
+            getText={() => formatCompleteProjectBrief(brief, unsupportedAssumptions)}
+            ariaLabel="Copy complete project brief"
+            label="Copy full brief"
+            variant="on-cover"
+          />
         </div>
       </header>
 
-      {/* Spacious printed-document body */}
-      <div className="divide-y divide-border-default px-6 py-8 sm:px-12 sm:py-10">
-        {/* 01 Project overview */}
-        <section className="mx-auto max-w-[68ch] pb-8">
+      {/* Full-width printed-document body — fills page gracefully without empty gutters */}
+      <div className="px-6 py-8 sm:px-10 sm:py-10">
+        {/* 01 Project overview (full width) */}
+        <section className="border-b border-border-default pb-8">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div className="flex items-baseline gap-3">
               <span className="font-mono text-xs text-ink-muted tabular-nums">01</span>
@@ -260,16 +236,14 @@ export function ProjectBriefSection({
                 id="edit-brief-overview"
                 value={draftValue}
                 onChange={handleDraftChange}
-                onKeyDown={(event) => handleEditKeyDown(event, 'overview')}
                 rows={4}
                 autoFocus
                 aria-invalid={draftError ? 'true' : 'false'}
                 aria-describedby={draftError ? 'edit-brief-overview-error' : undefined}
-                className={`min-h-[6.5rem] w-full resize-y rounded-lg border bg-canvas px-4 py-3 text-base leading-[1.7] text-ink transition-colors focus:bg-surface ${
-                  draftError
-                    ? 'border-error-border focus:border-error'
-                    : 'border-border-strong focus:border-ink'
-                }`}
+                className={`min-h-[6.5rem] w-full resize-y rounded-lg border bg-canvas px-4 py-3 text-base leading-[1.7] text-ink transition-colors focus:bg-surface ${draftError
+                  ? 'border-error-border focus:border-error'
+                  : 'border-border-strong focus:border-ink'
+                  }`}
               />
               {draftError && (
                 <p
@@ -306,16 +280,20 @@ export function ProjectBriefSection({
           )}
         </section>
 
-        {/* 02–05 Numbered editorial document sections */}
-        {BRIEF_LIST_SECTIONS.map(
-          ({ num, field, title, statusDot, statusNote, description, emptyMessage }) => {
-            const items = brief[field]
-            const isEditing = editingField === field
-            const inputId = `edit-brief-${field}`
-            const hintId = `edit-brief-${field}-hint`
+        {/* 02–05 Numbered editorial document sections in full-width responsive 2-column grid */}
+        <div className="mt-8 grid grid-cols-1 gap-8 xl:grid-cols-2 xl:gap-10">
+          {BRIEF_LIST_SECTIONS.map(
+            ({ num, field, title, statusDot, statusNote, description, emptyMessage }) => {
+              const items = brief[field]
+              const isEditing = editingField === field
+              const inputId = `edit-brief-${field}`
+              const hintId = `edit-brief-${field}-hint`
 
-            return (
-              <section key={field} className="mx-auto max-w-[68ch] py-8 last:pb-0">
+              return (
+                <section
+                  key={field}
+                  className="flex flex-col rounded-xl border border-border-default bg-canvas/40 p-5 sm:p-6"
+                >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-baseline gap-3">
@@ -362,7 +340,6 @@ export function ProjectBriefSection({
                       id={inputId}
                       value={draftValue}
                       onChange={handleDraftChange}
-                      onKeyDown={(event) => handleEditKeyDown(event, field)}
                       rows={Math.max(4, items.length + 1)}
                       autoFocus
                       aria-describedby={hintId}
@@ -401,9 +378,10 @@ export function ProjectBriefSection({
                   </ul>
                 )}
               </section>
-            )
-          },
-        )}
+              )
+            },
+          )}
+        </div>
       </div>
 
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border-default bg-subtle/45 px-6 py-4 text-sm text-ink-muted sm:px-10">

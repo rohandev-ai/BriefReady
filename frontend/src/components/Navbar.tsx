@@ -1,13 +1,22 @@
+import { PanelLeft } from 'lucide-react'
 import { BriefReadyLogo } from './BriefReadyLogo.tsx'
 import { ThemeToggle } from './ThemeToggle.tsx'
 
 interface NavbarProps {
   activeView?: 'input' | 'results'
+  sidebarCollapsed?: boolean
+  onToggleSidebar?: () => void
   onNavigateHome?: () => void
   onPreviewFixture?: () => void
 }
 
-export function Navbar({ activeView = 'input', onNavigateHome, onPreviewFixture }: NavbarProps) {
+export function Navbar({
+  activeView = 'input',
+  sidebarCollapsed = false,
+  onToggleSidebar,
+  onNavigateHome,
+  onPreviewFixture,
+}: NavbarProps) {
   const handleHomeClick = () => {
     if (activeView === 'results' && onNavigateHome) {
       onNavigateHome()
@@ -15,16 +24,32 @@ export function Navbar({ activeView = 'input', onNavigateHome, onPreviewFixture 
   }
 
   return (
-    <header className="no-print sticky top-0 z-20 border-b border-border-default bg-canvas/92 backdrop-blur-sm">
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <a
-          href="#top"
-          onClick={handleHomeClick}
-          className="flex min-w-0 items-center rounded-md transition-opacity hover:opacity-80"
-        >
-          <BriefReadyLogo showDescriptor />
-        </a>
+    <header className="no-print sticky top-0 z-30 h-14 w-full border-b border-border-default bg-canvas/95 backdrop-blur-sm">
+      <div className="flex h-full w-full items-center justify-between gap-4 px-4 sm:px-6">
+        {/* Far left: optional sidebar toggle + brand logo flush left */}
+        <div className="flex min-w-0 items-center gap-2.5">
+          {activeView === 'results' && onToggleSidebar && (
+            <button
+              type="button"
+              onClick={onToggleSidebar}
+              aria-label={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+              aria-pressed={!sidebarCollapsed}
+              title={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+              className="hidden h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-subtle hover:text-ink lg:inline-flex"
+            >
+              <PanelLeft className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
+            </button>
+          )}
+          <a
+            href="#top"
+            onClick={handleHomeClick}
+            className="flex min-w-0 items-center rounded-md transition-opacity hover:opacity-80"
+          >
+            <BriefReadyLogo showDescriptor />
+          </a>
+        </div>
 
+        {/* Far right: navigation actions & theme controls */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <nav aria-label="Primary">
             <ul className="flex items-center gap-1 sm:gap-1.5">
@@ -33,7 +58,7 @@ export function Navbar({ activeView = 'input', onNavigateHome, onPreviewFixture 
                   <li>
                     <a
                       href="#analysis-overview"
-                      className="inline-flex min-h-8 items-center rounded-md px-2.5 py-1 text-sm text-ink-secondary transition-colors hover:text-ink"
+                      className="inline-flex min-h-8 items-center rounded-lg px-2.5 py-1 text-sm text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
                     >
                       Overview
                     </a>
@@ -41,9 +66,17 @@ export function Navbar({ activeView = 'input', onNavigateHome, onPreviewFixture 
                   <li>
                     <a
                       href="#project-brief"
-                      className="inline-flex min-h-8 items-center rounded-md px-2.5 py-1 text-sm text-ink-secondary transition-colors hover:text-ink"
+                      className="inline-flex min-h-8 items-center rounded-lg px-2.5 py-1 text-sm text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
                     >
                       Brief
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="#project-checklist"
+                      className="hidden min-h-8 items-center rounded-lg px-2.5 py-1 text-sm text-ink-secondary transition-colors hover:bg-subtle hover:text-ink sm:inline-flex"
+                    >
+                      Checklist
                     </a>
                   </li>
                 </>
@@ -52,7 +85,7 @@ export function Navbar({ activeView = 'input', onNavigateHome, onPreviewFixture 
                   <li>
                     <a
                       href="#outputs"
-                      className="hidden min-h-8 items-center rounded-md px-2.5 py-1 text-sm text-ink-secondary transition-colors hover:text-ink sm:inline-flex"
+                      className="hidden min-h-8 items-center rounded-lg px-2.5 py-1 text-sm text-ink-secondary transition-colors hover:bg-subtle hover:text-ink sm:inline-flex"
                     >
                       How it works
                     </a>
@@ -62,7 +95,7 @@ export function Navbar({ activeView = 'input', onNavigateHome, onPreviewFixture 
                       <button
                         type="button"
                         onClick={onPreviewFixture}
-                        className="inline-flex min-h-8 cursor-pointer items-center rounded-md px-2.5 py-1 text-sm text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
+                        className="inline-flex min-h-8 cursor-pointer items-center rounded-lg px-2.5 py-1 text-sm text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
                       >
                         Sample brief
                       </button>

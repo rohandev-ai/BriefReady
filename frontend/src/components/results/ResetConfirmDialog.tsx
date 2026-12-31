@@ -63,7 +63,7 @@ export function ResetConfirmDialog({ open, onConfirm, onCancel }: ResetConfirmDi
               className="mt-1.5 text-sm leading-relaxed text-ink-secondary"
             >
               This restores the original requirements, project brief, and clarification questions
-              and clears all deliverable checkmarks. This cannot be undone.
+              (removing any added questions) and clears all checklist marks. This cannot be undone.
             </p>
           </div>
         </div>

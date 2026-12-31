@@ -5,9 +5,15 @@ import { Navbar } from './components/Navbar.tsx'
 import { OutputOverview } from './components/OutputOverview.tsx'
 import { RequestInputCard } from './components/RequestInputCard.tsx'
 import { AnalysisResultsView } from './components/results/AnalysisResultsView.tsx'
+import type { NewQuestionInput } from './components/results/ClarificationQuestionsSection.tsx'
 import { SAMPLE_ANALYSIS_FIXTURE } from './fixtures/sampleAnalysisFixture.ts'
 import { AnalysisApiError, analyzeProjectRequest } from './services/analysisApi.ts'
-import type { AnalysisResponse, ProjectBrief, RequirementStatus } from './types/analysis.ts'
+import type {
+  AnalysisResponse,
+  ClarificationQuestion,
+  ProjectBrief,
+  RequirementStatus,
+} from './types/analysis.ts'
 import { isActiveRequest } from './utils/requestLifecycle.ts'
 
 const MIN_REQUEST_LENGTH = 20
@@ -19,18 +25,18 @@ function App() {
   const [apiError, setApiError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
   // Keep canonical analysis payload strictly separate from local user edits and UI checklist state.
   const [originalAnalysis, setOriginalAnalysis] = useState<AnalysisResponse | null>(null)
   const [editedAnalysis, setEditedAnalysis] = useState<AnalysisResponse | null>(null)
-  const [completedDeliverableIds, setCompletedDeliverableIds] = useState<Set<string>>(
-    () => new Set(),
-  )
+  const [completedChecklistIds, setCompletedChecklistIds] = useState<Set<string>>(() => new Set())
   const [isPreviewFixture, setIsPreviewFixture] = useState(false)
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
   const inFlightRef = useRef(false)
+  const customQuestionSeqRef = useRef(1)
 
   const activeView = originalAnalysis && editedAnalysis ? 'results' : 'input'
 
@@ -107,7 +113,7 @@ function App() {
       }
       setOriginalAnalysis(response)
       setEditedAnalysis(structuredClone(response))
-      setCompletedDeliverableIds(new Set())
+      setCompletedChecklistIds(new Set())
       setIsPreviewFixture(false)
     } catch (caught) {
       if (!isActiveRequest(controller, abortControllerRef.current)) {
@@ -141,7 +147,7 @@ function App() {
     const freshCopy = structuredClone(SAMPLE_ANALYSIS_FIXTURE)
     setOriginalAnalysis(freshCopy)
     setEditedAnalysis(structuredClone(freshCopy))
-    setCompletedDeliverableIds(new Set())
+    setCompletedChecklistIds(new Set())
     setIsPreviewFixture(true)
   }
 
@@ -162,7 +168,7 @@ function App() {
     setIsAnalyzing(false)
     setOriginalAnalysis(null)
     setEditedAnalysis(null)
-    setCompletedDeliverableIds(new Set())
+    setCompletedChecklistIds(new Set())
     setIsPreviewFixture(false)
   }
 
@@ -200,6 +206,44 @@ function App() {
     })
   }
 
+  const handleAddQuestion = (input: NewQuestionInput) => {
+    const newId = `q-custom-${customQuestionSeqRef.current}`
+    customQuestionSeqRef.current += 1
+
+    const nextQuestion: ClarificationQuestion = {
+      id: newId,
+      question: input.question,
+      priority: input.priority,
+      related_area: input.related_area ?? null,
+      context: input.context ?? null,
+    }
+
+    setEditedAnalysis((previous) => {
+      if (!previous) return previous
+      return {
+        ...previous,
+        clarification_questions: [...previous.clarification_questions, nextQuestion],
+      }
+    })
+  }
+
+  const handleRemoveQuestion = (id: string) => {
+    setEditedAnalysis((previous) => {
+      if (!previous) return previous
+      return {
+        ...previous,
+        clarification_questions: previous.clarification_questions.filter((item) => item.id !== id),
+      }
+    })
+    setCompletedChecklistIds((previous) => {
+      const checklistKey = `q:${id}`
+      if (!previous.has(checklistKey)) return previous
+      const next = new Set(previous)
+      next.delete(checklistKey)
+      return next
+    })
+  }
+
   const handleUpdateBrief = (nextBrief: ProjectBrief) => {
     setEditedAnalysis((previous) => {
       if (!previous) return previous
@@ -216,13 +260,13 @@ function App() {
     })
   }
 
-  const handleToggleDeliverable = (id: string) => {
-    setCompletedDeliverableIds((previous) => {
+  const handleToggleChecklistItem = (key: string) => {
+    setCompletedChecklistIds((previous) => {
       const next = new Set(previous)
-      if (next.has(id)) {
-        next.delete(id)
+      if (next.has(key)) {
+        next.delete(key)
       } else {
-        next.add(id)
+        next.add(key)
       }
       return next
     })
@@ -231,11 +275,11 @@ function App() {
   const handleResetEdits = () => {
     if (!originalAnalysis) return
     setEditedAnalysis(structuredClone(originalAnalysis))
-    setCompletedDeliverableIds(new Set())
+    setCompletedChecklistIds(new Set())
   }
 
   return (
-    <div id="top" className="flex min-h-svh flex-col bg-canvas text-ink">
+    <div id="top" className="flex min-h-svh w-full flex-col bg-canvas text-ink">
       <a
         href="#main-heading"
         className="skip-link visually-hidden fixed left-4 top-4 z-50 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg shadow-sm"
@@ -245,26 +289,31 @@ function App() {
 
       <Navbar
         activeView={activeView}
+        sidebarCollapsed={sidebarCollapsed}
+        onToggleSidebar={() => setSidebarCollapsed((prev) => !prev)}
         onNavigateHome={handleBackToInput}
         onPreviewFixture={handleOpenFixturePreview}
       />
 
-      <main className="flex-1">
+      <main className="flex-1 w-full">
         {originalAnalysis && editedAnalysis ? (
           <AnalysisResultsView
             data={editedAnalysis}
             originalData={originalAnalysis}
-            completedDeliverableIds={completedDeliverableIds}
+            completedChecklistIds={completedChecklistIds}
             isPreviewFixture={isPreviewFixture}
+            sidebarCollapsed={sidebarCollapsed}
             onBackToInput={handleBackToInput}
             onUpdateRequirement={handleUpdateRequirement}
             onUpdateQuestion={handleUpdateQuestion}
+            onAddQuestion={handleAddQuestion}
+            onRemoveQuestion={handleRemoveQuestion}
             onUpdateBrief={handleUpdateBrief}
-            onToggleDeliverable={handleToggleDeliverable}
+            onToggleChecklistItem={handleToggleChecklistItem}
             onResetEdits={handleResetEdits}
           />
         ) : (
-          <div className="flex flex-col">
+          <div className="flex w-full flex-col">
             <HeroSection />
 
             <RequestInputCard

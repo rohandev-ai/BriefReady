@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { AlertCircle, Check, Pencil, X } from 'lucide-react'
 import type { RequirementItem, RequirementStatus } from '../../types/analysis.ts'
 import { SectionHeader } from './SectionHeader.tsx'
@@ -66,7 +66,8 @@ export function RequirementListSection({
     setDraftError(null)
   }
 
-  const commitSave = (itemId: string) => {
+  const handleSave = (event: FormEvent<HTMLFormElement>, itemId: string) => {
+    event.preventDefault()
     const cleanTitle = draftTitle.trim()
     const cleanDescription = draftDescription.trim()
 
@@ -80,24 +81,6 @@ export function RequirementListSection({
     setDraftTitle('')
     setDraftDescription('')
     setDraftError(null)
-  }
-
-  const handleSave = (event: FormEvent<HTMLFormElement>, itemId: string) => {
-    event.preventDefault()
-    commitSave(itemId)
-  }
-
-  const handleEditKeyDown = (
-    event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
-    itemId: string,
-  ) => {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      cancelEdit()
-    } else if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
-      event.preventDefault()
-      commitSave(itemId)
-    }
   }
 
   const isEdited = (item: RequirementItem, index: number): boolean => {
@@ -135,7 +118,6 @@ export function RequirementListSection({
               type="text"
               value={draftTitle}
               autoFocus
-              onKeyDown={(e) => handleEditKeyDown(e, item.id)}
               onChange={(e) => {
                 setDraftTitle(e.target.value)
                 if (draftError) setDraftError(null)
@@ -161,7 +143,6 @@ export function RequirementListSection({
               id={descInputId}
               value={draftDescription}
               rows={3}
-              onKeyDown={(e) => handleEditKeyDown(e, item.id)}
               onChange={(e) => {
                 setDraftDescription(e.target.value)
                 if (draftError) setDraftError(null)

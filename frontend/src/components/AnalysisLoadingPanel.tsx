@@ -58,7 +58,7 @@ export function AnalysisLoadingPanel({ onCancel }: AnalysisLoadingPanelProps) {
               <button
                 type="button"
                 onClick={onCancel}
-                className="cursor-pointer rounded-md border border-border-default bg-surface px-2.5 py-1 text-sm font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink"
+                className="cursor-pointer rounded-lg border border-border-default bg-surface px-2.5 py-1 text-sm font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink"
               >
                 Cancel
               </button>

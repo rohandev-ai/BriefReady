@@ -9,15 +9,15 @@ const STEPS = [
   },
   {
     num: '02',
-    title: 'Plain-language client questions',
+    title: 'Custom client questions',
     description:
-      'Drafts prioritized follow-up questions you can copy directly into an email to resolve open scope decisions before kickoff.',
+      'Drafts prioritized follow-up questions, lets you edit or add your own questions, and copies the whole list cleanly for email.',
   },
   {
     num: '03',
-    title: 'Editable project brief',
+    title: 'Editable brief & full checklist',
     description:
-      'Assembles a clean, client-ready brief and deliverables checklist you can refine in place and copy cleanly.',
+      'Assembles a client-ready project brief plus a final complete checklist where checked items turn green with clear visual sign-off.',
   },
 ] as const
 
@@ -26,20 +26,22 @@ export function OutputOverview() {
     <section
       id="outputs"
       aria-labelledby="outputs-heading"
-      className="w-full scroll-mt-20 border-t border-border-default bg-subtle/50"
+      className="w-full scroll-mt-20 border-t border-border-default bg-sidebar"
     >
-      <div className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 sm:py-16">
-        <div className="max-w-2xl">
-          <h2
-            id="outputs-heading"
-            className="font-display text-2xl font-medium tracking-[-0.02em] text-ink sm:text-[1.75rem]"
-          >
-            How BriefReady breaks down a request
-          </h2>
-          <p className="mt-2 text-base leading-relaxed text-ink-secondary">
-            Every claim stays tied to the words your client actually wrote — so nothing gets
-            quietly assumed.
-          </p>
+      <div className="w-full px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
+        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+          <div>
+            <h2
+              id="outputs-heading"
+              className="font-display text-2xl font-medium tracking-[-0.02em] text-ink sm:text-[1.75rem]"
+            >
+              How BriefReady breaks down a request
+            </h2>
+            <p className="mt-1.5 max-w-[64ch] text-base leading-relaxed text-ink-secondary">
+              Every requirement stays tied to the words your client actually wrote — so nothing
+              gets quietly assumed.
+            </p>
+          </div>
         </div>
 
         <div className="mt-7">
@@ -48,7 +50,7 @@ export function OutputOverview() {
 
         <ol
           role="list"
-          className="mt-10 grid grid-cols-1 gap-8 border-t border-border-default pt-8 md:grid-cols-3"
+          className="mt-9 grid grid-cols-1 gap-8 border-t border-border-default pt-8 md:grid-cols-3"
         >
           {STEPS.map(({ num, title, description }) => (
             <li key={title}>

@@ -17,7 +17,7 @@ export interface DependencyLookup {
  * req-c1 / req-u4 / req-m1 / REQ-001, asm-1 / ASM-001, q-1 / Q-001, del-1 / DEL-002.
  * Conservative so phrases like "Phase 2 sign-off" or "Q3 launch date" are never hidden.
  */
-const INTERNAL_ID_PATTERN = /^(?:req-(?:[cum]\d+|\d+)|asm-\d+|del-\d+|q-\d+)$/i
+const INTERNAL_ID_PATTERN = /^(?:req-(?:[cum]\d+|\d+)|asm-\d+|del-\d+|q-(?:custom-)?\d+)$/i
 
 export function isUnresolvedInternalId(value: string): boolean {
   return INTERNAL_ID_PATTERN.test(value.trim())

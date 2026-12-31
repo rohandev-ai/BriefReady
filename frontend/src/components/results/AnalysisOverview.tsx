@@ -6,7 +6,8 @@ interface AnalysisOverviewProps {
   missingCount: number
   assumptionsCount: number
   questionsCount: number
-  deliverablesCount: number
+  checklistCompletedCount: number
+  checklistTotalCount: number
 }
 
 interface SummaryMetric {
@@ -23,7 +24,8 @@ export function AnalysisOverview({
   missingCount,
   assumptionsCount,
   questionsCount,
-  deliverablesCount,
+  checklistCompletedCount,
+  checklistTotalCount,
 }: AnalysisOverviewProps) {
   const metrics: readonly SummaryMetric[] = [
     {
@@ -62,17 +64,26 @@ export function AnalysisOverview({
       aria-labelledby="analysis-overview-heading"
       className="br-enter scroll-mt-20 overflow-hidden rounded-xl border border-border-default bg-surface shadow-[var(--shadow-card)]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-default px-5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-default bg-sidebar px-5 py-3">
         <h2 id="analysis-overview-heading" className="text-sm font-medium text-ink-secondary">
           Summary
         </h2>
-        <a
-          href="#project-brief"
-          className="inline-flex items-center gap-1 text-sm font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-ink"
-        >
-          <span>Jump to Project Brief</span>
-          <ArrowDownRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </a>
+        <div className="flex flex-wrap items-center gap-4">
+          <a
+            href="#project-brief"
+            className="inline-flex items-center gap-1 text-sm font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-ink"
+          >
+            <span>Jump to Project Brief</span>
+            <ArrowDownRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+          <a
+            href="#project-checklist"
+            className="inline-flex items-center gap-1 text-sm font-medium text-confirmed underline decoration-confirmed-border underline-offset-4 transition-colors hover:decoration-confirmed"
+          >
+            <span>Checklist ({checklistCompletedCount}/{checklistTotalCount})</span>
+            <ArrowDownRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
       </div>
 
       <ul
@@ -98,17 +109,17 @@ export function AnalysisOverview({
         ))}
       </ul>
 
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border-default bg-subtle/45 px-5 py-2.5 text-sm text-ink-secondary">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border-default bg-sidebar/70 px-5 py-2.5 text-sm text-ink-secondary">
         <a href="#clarification-questions" className="transition-colors hover:text-ink">
           Clarification questions{' '}
           <span className="ml-1 font-mono text-xs text-ink-muted tabular-nums">
             ({questionsCount})
           </span>
         </a>
-        <a href="#deliverables-checklist" className="transition-colors hover:text-ink">
-          Deliverables{' '}
-          <span className="ml-1 font-mono text-xs text-ink-muted tabular-nums">
-            ({deliverablesCount})
+        <a href="#project-checklist" className="transition-colors hover:text-ink">
+          Complete checklist{' '}
+          <span className="ml-1 font-mono text-xs text-confirmed tabular-nums">
+            ({checklistCompletedCount}/{checklistTotalCount})
           </span>
         </a>
       </div>

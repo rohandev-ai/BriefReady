@@ -29,11 +29,11 @@ export function UnsupportedAssumptionsSection({ items }: UnsupportedAssumptionsS
           No unsupported assumptions identified.
         </p>
       ) : (
-        <ul role="list" className="mt-5 flex flex-col gap-3">
+        <ul role="list" className="mt-5 grid grid-cols-1 gap-3.5 xl:grid-cols-2">
           {items.map((item) => (
             <li
               key={item.id}
-              className="rounded-xl border border-dashed border-border-strong bg-surface p-5"
+              className="flex h-full flex-col justify-between rounded-xl border border-dashed border-border-strong bg-surface p-5"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
