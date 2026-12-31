@@ -1377,5 +1377,46 @@ class AnalysisEndpointIntegrationTests(unittest.TestCase):
         self.assertTrue(all(c.close_count == 1 for c in clients))
 
 
+class SettingsRuntimeLoadingTests(unittest.TestCase):
+    def test_get_settings_reads_live_os_environ_and_strips_quotes(self) -> None:
+        from app.config import get_settings
+
+        env_override = {
+            "LLM_API_KEY": ' "fake-live-key-value-999" ',
+            "LLM_MODEL": " 'gemini-2.5-flash' ",
+            "FRONTEND_ORIGIN": ' "https://briefready-zeta-eight.vercel.app/" ',
+            "LLM_TIMEOUT_SECONDS": "",
+        }
+        with patch.dict("os.environ", env_override, clear=False):
+            loaded = get_settings()
+
+        self.assertEqual(loaded.llm_api_key, "fake-live-key-value-999")
+        self.assertEqual(loaded.llm_model, "gemini-2.5-flash")
+        self.assertEqual(loaded.frontend_origin, "https://briefready-zeta-eight.vercel.app")
+        self.assertEqual(loaded.llm_timeout_seconds, 45)
+
+    def test_get_settings_reflects_updated_env_without_stale_cache(self) -> None:
+        from app.config import get_settings
+
+        with patch.dict(
+            "os.environ",
+            {"LLM_MODEL": "gemini-2.5-flash", "FRONTEND_ORIGIN": "https://one.example.com"},
+            clear=False,
+        ):
+            first = get_settings()
+
+        with patch.dict(
+            "os.environ",
+            {"LLM_MODEL": "gemini-2.5-pro", "FRONTEND_ORIGIN": "https://two.example.com"},
+            clear=False,
+        ):
+            second = get_settings()
+
+        self.assertEqual(first.llm_model, "gemini-2.5-flash")
+        self.assertEqual(first.frontend_origin, "https://one.example.com")
+        self.assertEqual(second.llm_model, "gemini-2.5-pro")
+        self.assertEqual(second.frontend_origin, "https://two.example.com")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
