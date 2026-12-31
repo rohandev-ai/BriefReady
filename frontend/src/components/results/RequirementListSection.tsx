@@ -1,14 +1,5 @@
-import { useState, type FormEvent } from 'react'
-import {
-  AlertCircle,
-  AlertTriangle,
-  Check,
-  CheckCircle2,
-  Pencil,
-  Quote,
-  X,
-  type LucideIcon,
-} from 'lucide-react'
+import { useState, type FormEvent, type KeyboardEvent } from 'react'
+import { AlertCircle, Check, Pencil, X } from 'lucide-react'
 import type { RequirementItem, RequirementStatus } from '../../types/analysis.ts'
 import { SectionHeader } from './SectionHeader.tsx'
 import { CategoryTag, RequirementStatusBadge } from './StatusBadge.tsx'
@@ -29,31 +20,18 @@ interface RequirementListSectionProps {
   ) => void
 }
 
-interface VariantStyle {
-  icon: LucideIcon
-  iconClassName: string
-  accentBorder: string
-  dotClass: string
-}
-
-const VARIANT_STYLES: Record<RequirementStatus, VariantStyle> = {
+const VARIANT_STYLES: Record<RequirementStatus, { dotClass: string; leftRail: string }> = {
   confirmed: {
-    icon: CheckCircle2,
-    iconClassName: 'border-confirmed-border bg-confirmed-bg text-confirmed',
-    accentBorder: 'border-l-confirmed-accent',
     dotClass: 'bg-confirmed-accent',
+    leftRail: 'border-l-confirmed-accent',
   },
   unclear: {
-    icon: AlertTriangle,
-    iconClassName: 'border-unclear-border bg-unclear-bg text-unclear',
-    accentBorder: 'border-l-unclear-accent',
     dotClass: 'bg-unclear-accent',
+    leftRail: 'border-l-unclear-accent',
   },
   missing: {
-    icon: AlertCircle,
-    iconClassName: 'border-missing-border bg-missing-bg text-missing',
-    accentBorder: 'border-l-missing-accent',
     dotClass: 'bg-missing-accent',
+    leftRail: 'border-l-missing-accent',
   },
 }
 
@@ -68,7 +46,7 @@ export function RequirementListSection({
   onUpdateRequirement,
 }: RequirementListSectionProps) {
   const headingId = `${id}-heading`
-  const { icon, iconClassName, accentBorder, dotClass } = VARIANT_STYLES[status]
+  const { dotClass, leftRail } = VARIANT_STYLES[status]
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draftTitle, setDraftTitle] = useState('')
   const [draftDescription, setDraftDescription] = useState('')
@@ -88,8 +66,7 @@ export function RequirementListSection({
     setDraftError(null)
   }
 
-  const handleSave = (event: FormEvent<HTMLFormElement>, itemId: string) => {
-    event.preventDefault()
+  const commitSave = (itemId: string) => {
     const cleanTitle = draftTitle.trim()
     const cleanDescription = draftDescription.trim()
 
@@ -103,6 +80,24 @@ export function RequirementListSection({
     setDraftTitle('')
     setDraftDescription('')
     setDraftError(null)
+  }
+
+  const handleSave = (event: FormEvent<HTMLFormElement>, itemId: string) => {
+    event.preventDefault()
+    commitSave(itemId)
+  }
+
+  const handleEditKeyDown = (
+    event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
+    itemId: string,
+  ) => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      cancelEdit()
+    } else if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+      event.preventDefault()
+      commitSave(itemId)
+    }
   }
 
   const isEdited = (item: RequirementItem, index: number): boolean => {
@@ -121,7 +116,7 @@ export function RequirementListSection({
     return (
       <form onSubmit={(event) => handleSave(event, item.id)} noValidate>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm font-medium text-ink-muted">
+          <span className="text-sm text-ink-muted">
             Editing requirement (status and client quote remain read-only)
           </span>
           <RequirementStatusBadge status={item.status} />
@@ -140,13 +135,14 @@ export function RequirementListSection({
               type="text"
               value={draftTitle}
               autoFocus
+              onKeyDown={(e) => handleEditKeyDown(e, item.id)}
               onChange={(e) => {
                 setDraftTitle(e.target.value)
                 if (draftError) setDraftError(null)
               }}
               aria-invalid={draftError && !draftTitle.trim() ? 'true' : 'false'}
               aria-describedby={draftError ? errorId : undefined}
-              className="w-full rounded-[10px] border border-border-strong bg-canvas px-3.5 py-2.5 text-base font-medium text-ink transition-colors focus:border-accent-interactive focus:bg-surface"
+              className="w-full rounded-lg border border-border-strong bg-canvas px-3.5 py-2 text-base font-medium text-ink transition-colors focus:border-ink focus:bg-surface"
             />
           </div>
 
@@ -165,13 +161,14 @@ export function RequirementListSection({
               id={descInputId}
               value={draftDescription}
               rows={3}
+              onKeyDown={(e) => handleEditKeyDown(e, item.id)}
               onChange={(e) => {
                 setDraftDescription(e.target.value)
                 if (draftError) setDraftError(null)
               }}
               aria-invalid={draftError && !draftDescription.trim() ? 'true' : 'false'}
               aria-describedby={draftError ? errorId : undefined}
-              className="min-h-[5.5rem] w-full resize-y rounded-[10px] border border-border-strong bg-canvas px-3.5 py-2.5 text-base leading-relaxed text-ink transition-colors focus:border-accent-interactive focus:bg-surface"
+              className="min-h-[5rem] w-full resize-y rounded-lg border border-border-strong bg-canvas px-3.5 py-2 text-base leading-relaxed text-ink transition-colors focus:border-ink focus:bg-surface"
             />
           </div>
         </div>
@@ -191,14 +188,14 @@ export function RequirementListSection({
           <button
             type="button"
             onClick={cancelEdit}
-            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border border-border-default bg-surface px-3.5 py-1.5 text-sm font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink"
+            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-border-default bg-surface px-3.5 py-1.5 text-sm font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink"
           >
             <X className="h-4 w-4" aria-hidden="true" />
             <span>Cancel</span>
           </button>
           <button
             type="submit"
-            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[10px] bg-accent px-3.5 py-1.5 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover"
+            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover"
           >
             <Check className="h-4 w-4" aria-hidden="true" />
             <span>Save</span>
@@ -209,32 +206,31 @@ export function RequirementListSection({
   }
 
   return (
-    <section id={id} aria-labelledby={headingId} className="scroll-mt-24">
+    <section id={id} aria-labelledby={headingId} className="scroll-mt-20">
       <div className="mb-4">
         <SectionHeader
           headingId={headingId}
           title={title}
           description={description}
-          icon={icon}
-          iconClassName={iconClassName}
+          dotClass={dotClass}
           count={items.length}
         />
       </div>
 
       {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border-strong bg-surface/70 px-5 py-6 text-base text-ink-muted">
+        <p className="rounded-xl border border-dashed border-border-strong bg-surface/60 px-5 py-6 text-base text-ink-muted">
           {emptyMessage}
         </p>
       ) : status === 'confirmed' ? (
-        /* B. Confirmed requirements — Clean Structured Requirements Ledger */
+        /* Confirmed requirements — Clean editorial ledger */
         <div className="overflow-hidden rounded-xl border border-border-default bg-surface shadow-[var(--shadow-card)]">
           <div
             aria-hidden="true"
-            className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_auto] gap-6 border-b border-border-default bg-subtle px-5 py-2.5 text-sm font-medium text-ink-muted md:grid"
+            className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_auto] gap-6 border-b border-border-default bg-subtle/60 px-5 py-2.5 text-sm text-ink-muted md:grid"
           >
-            <span>Requirement &amp; description</span>
-            <span>Exact original-request evidence</span>
-            <span>Status &amp; action</span>
+            <span>Requirement</span>
+            <span>Exact client quote</span>
+            <span>Action</span>
           </div>
           <ul role="list" className="divide-y divide-border-default">
             {items.map((item, index) => {
@@ -244,24 +240,24 @@ export function RequirementListSection({
               return (
                 <li
                   key={item.id}
-                  className={`br-surface-transition border-l-[3px] p-5 hover:bg-subtle/25 ${accentBorder}`}
+                  className={`border-l-[2px] p-5 transition-colors hover:bg-subtle/25 ${leftRail}`}
                 >
                   {isEditing ? (
                     renderEditForm(item)
                   ) : (
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_auto] md:items-start md:gap-6">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_auto] md:items-start md:gap-6">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="font-display text-[1.0625rem] font-semibold tracking-[-0.01em] text-ink">
+                          <h3 className="text-base font-semibold tracking-[-0.01em] text-ink">
                             {item.title}
                           </h3>
                           {wasEdited && (
-                            <span className="inline-flex items-center rounded-[8px] border border-accent-border bg-accent-subtle px-2 py-0.5 text-sm font-medium text-accent-interactive">
+                            <span className="rounded-md border border-border-strong bg-subtle px-2 py-0.5 text-sm text-ink-secondary">
                               Edited
                             </span>
                           )}
                         </div>
-                        <p className="mt-1.5 text-base leading-relaxed text-ink-secondary">
+                        <p className="mt-1 text-base leading-relaxed text-ink-secondary">
                           {item.description}
                         </p>
                         {item.category && (
@@ -273,33 +269,27 @@ export function RequirementListSection({
 
                       <div className="min-w-0">
                         {item.evidence?.quote ? (
-                          <blockquote className="flex items-start gap-2 rounded-[10px] border border-border-default border-l-2 border-l-confirmed-accent bg-subtle/75 px-3.5 py-2.5 text-sm leading-relaxed text-ink-secondary">
-                            <Quote
-                              className="mt-0.5 h-4 w-4 shrink-0 text-confirmed"
-                              aria-hidden="true"
-                            />
-                            <span className="min-w-0 italic">
-                              &ldquo;{item.evidence.quote}&rdquo;
-                              {item.evidence.source && (
-                                <span className="ml-1.5 not-italic text-ink-muted">
-                                  — {item.evidence.source}
-                                </span>
-                              )}
-                            </span>
+                          <blockquote className="border-l-2 border-border-strong pl-3.5 text-sm leading-relaxed text-ink-secondary italic">
+                            &ldquo;{item.evidence.quote}&rdquo;
+                            {item.evidence.source && (
+                              <span className="ml-1.5 not-italic text-ink-muted">
+                                — {item.evidence.source}
+                              </span>
+                            )}
                           </blockquote>
                         ) : (
                           <p className="text-sm text-ink-muted">No verbatim quote recorded.</p>
                         )}
                       </div>
 
-                      <div className="flex flex-row items-center justify-between gap-2 md:flex-col md:items-end md:justify-start">
+                      <div className="flex items-center justify-between gap-2 md:flex-col md:items-end">
                         <RequirementStatusBadge status="confirmed" />
                         {onUpdateRequirement && (
                           <button
                             type="button"
                             onClick={() => startEdit(item)}
                             aria-label={`Edit requirement ${item.title}`}
-                            className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-sm font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
+                            className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-sm text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
                           >
                             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Edit</span>
@@ -314,97 +304,8 @@ export function RequirementListSection({
           </ul>
         </div>
       ) : status === 'unclear' ? (
-        /* C. Unclear requirements — Distinct Amber Clarification Queue */
-        <ul role="list" className="flex flex-col gap-3.5">
-          {items.map((item, index) => {
-            const isEditing = editingId === item.id
-            const wasEdited = isEdited(item, index)
-
-            return (
-              <li
-                key={item.id}
-                className={`br-surface-transition overflow-hidden rounded-xl border border-unclear-border/70 border-l-[4px] bg-surface p-5 shadow-[var(--shadow-card)] hover:-translate-y-[1px] hover:shadow-[var(--shadow-hover)] ${accentBorder}`}
-              >
-                {isEditing ? (
-                  renderEditForm(item)
-                ) : (
-                  <>
-                    <div className="flex flex-wrap items-start justify-between gap-2.5">
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <span
-                          className={`h-2.5 w-2.5 shrink-0 rounded-full ${dotClass}`}
-                          aria-hidden="true"
-                        />
-                        <h3 className="font-display text-lg font-semibold tracking-[-0.015em] text-ink">
-                          {item.title}
-                        </h3>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {wasEdited && (
-                          <span className="inline-flex items-center rounded-[8px] border border-accent-border bg-accent-subtle px-2 py-0.5 text-sm font-medium text-accent-interactive">
-                            Edited
-                          </span>
-                        )}
-                        {item.category && <CategoryTag label={item.category} />}
-                        <RequirementStatusBadge status="unclear" />
-                      </div>
-                    </div>
-
-                    <dl className="mt-4 grid grid-cols-1 gap-4 border-t border-border-default pt-4 md:grid-cols-2">
-                      <div>
-                        <dt className="text-sm font-semibold text-unclear">What is unclear</dt>
-                        <dd className="mt-1 text-base leading-relaxed text-ink-secondary">
-                          {item.description}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-sm font-semibold text-ink">
-                          Why clarification is needed
-                        </dt>
-                        <dd className="mt-1 text-base leading-relaxed text-ink-secondary">
-                          {item.reason || 'Additional detail is needed to finalize this scope.'}
-                        </dd>
-                      </div>
-                    </dl>
-
-                    {item.evidence?.quote && (
-                      <blockquote className="mt-4 flex items-start gap-2.5 rounded-[10px] border border-unclear-border/70 bg-unclear-bg/60 px-3.5 py-2.5 text-sm leading-relaxed text-ink-secondary">
-                        <Quote
-                          className="mt-0.5 h-4 w-4 shrink-0 text-unclear"
-                          aria-hidden="true"
-                        />
-                        <span className="min-w-0">
-                          <span className="font-semibold text-ink">Original evidence: </span>
-                          <span className="italic">&ldquo;{item.evidence.quote}&rdquo;</span>
-                          {item.evidence.source && (
-                            <span className="ml-1.5 text-ink-muted">— {item.evidence.source}</span>
-                          )}
-                        </span>
-                      </blockquote>
-                    )}
-
-                    {onUpdateRequirement && (
-                      <div className="mt-4 flex items-center justify-end border-t border-border-default pt-2.5">
-                        <button
-                          type="button"
-                          onClick={() => startEdit(item)}
-                          aria-label={`Edit requirement ${item.title}`}
-                          className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-sm font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
-                        >
-                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Edit</span>
-                        </button>
-                      </div>
-                    )}
-                  </>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      ) : (
-        /* D. Missing requirements — Restrained Red Gap Register (no fabricated evidence) */
-        <div className="overflow-hidden rounded-xl border border-missing-border/70 bg-surface shadow-[var(--shadow-card)]">
+        /* Unclear requirements — Clean amber-accented clarification list */
+        <div className="overflow-hidden rounded-xl border border-border-default bg-surface shadow-[var(--shadow-card)]">
           <ul role="list" className="divide-y divide-border-default">
             {items.map((item, index) => {
               const isEditing = editingId === item.id
@@ -413,22 +314,102 @@ export function RequirementListSection({
               return (
                 <li
                   key={item.id}
-                  className={`br-surface-transition border-l-[4px] p-5 hover:bg-subtle/25 ${accentBorder}`}
+                  className={`border-l-[3px] p-5 transition-colors hover:bg-subtle/25 ${leftRail}`}
                 >
                   {isEditing ? (
                     renderEditForm(item)
                   ) : (
                     <>
                       <div className="flex flex-wrap items-start justify-between gap-2.5">
-                        <h3 className="font-display text-lg font-semibold tracking-[-0.015em] text-ink">
-                          {item.title}
-                        </h3>
-                        <div className="flex flex-wrap items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-base font-semibold tracking-[-0.01em] text-ink">
+                            {item.title}
+                          </h3>
                           {wasEdited && (
-                            <span className="inline-flex items-center rounded-[8px] border border-accent-border bg-accent-subtle px-2 py-0.5 text-sm font-medium text-accent-interactive">
+                            <span className="rounded-md border border-border-strong bg-subtle px-2 py-0.5 text-sm text-ink-secondary">
                               Edited
                             </span>
                           )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {item.category && <CategoryTag label={item.category} />}
+                          <RequirementStatusBadge status="unclear" />
+                        </div>
+                      </div>
+
+                      <dl className="mt-3.5 grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <div>
+                          <dt className="text-sm font-medium text-ink">What is unclear</dt>
+                          <dd className="mt-1 text-base leading-relaxed text-ink-secondary">
+                            {item.description}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-sm font-medium text-ink">
+                            Why clarification is needed
+                          </dt>
+                          <dd className="mt-1 text-base leading-relaxed text-ink-secondary">
+                            {item.reason || 'Additional detail is needed to finalize this scope.'}
+                          </dd>
+                        </div>
+                      </dl>
+
+                      {item.evidence?.quote && (
+                        <blockquote className="mt-3.5 border-l-2 border-unclear-border pl-3.5 text-sm leading-relaxed text-ink-secondary">
+                          <span className="font-medium text-ink">Client wrote: </span>
+                          <span className="italic">&ldquo;{item.evidence.quote}&rdquo;</span>
+                        </blockquote>
+                      )}
+
+                      {onUpdateRequirement && (
+                        <div className="mt-3.5 flex justify-end border-t border-border-default pt-2.5">
+                          <button
+                            type="button"
+                            onClick={() => startEdit(item)}
+                            aria-label={`Edit requirement ${item.title}`}
+                            className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-sm text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
+                          >
+                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Edit</span>
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ) : (
+        /* Missing requirements — Clean red-accented gap register */
+        <div className="overflow-hidden rounded-xl border border-border-default bg-surface shadow-[var(--shadow-card)]">
+          <ul role="list" className="divide-y divide-border-default">
+            {items.map((item, index) => {
+              const isEditing = editingId === item.id
+              const wasEdited = isEdited(item, index)
+
+              return (
+                <li
+                  key={item.id}
+                  className={`border-l-[3px] p-5 transition-colors hover:bg-subtle/25 ${leftRail}`}
+                >
+                  {isEditing ? (
+                    renderEditForm(item)
+                  ) : (
+                    <>
+                      <div className="flex flex-wrap items-start justify-between gap-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-base font-semibold tracking-[-0.01em] text-ink">
+                            {item.title}
+                          </h3>
+                          {wasEdited && (
+                            <span className="rounded-md border border-border-strong bg-subtle px-2 py-0.5 text-sm text-ink-secondary">
+                              Edited
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
                           {item.category && <CategoryTag label={item.category} />}
                           <RequirementStatusBadge status="missing" />
                         </div>
@@ -436,7 +417,7 @@ export function RequirementListSection({
 
                       <dl className="mt-3.5 grid grid-cols-1 gap-4 md:grid-cols-2">
                         <div>
-                          <dt className="text-sm font-semibold text-missing">
+                          <dt className="text-sm font-medium text-ink">
                             What information is missing
                           </dt>
                           <dd className="mt-1 text-base leading-relaxed text-ink-secondary">
@@ -444,25 +425,21 @@ export function RequirementListSection({
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-sm font-semibold text-ink">Why it matters</dt>
+                          <dt className="text-sm font-medium text-ink">Why it matters</dt>
                           <dd className="mt-1 text-base leading-relaxed text-ink-secondary">
                             {item.reason || 'Affects project scope, effort, or delivery decisions.'}
                           </dd>
                         </div>
                       </dl>
 
-                      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-border-default pt-3">
-                        <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-missing-border bg-missing-bg px-2.5 py-0.5 text-sm font-medium text-missing">
-                          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          <span>Client confirmation needed</span>
-                        </span>
-
+                      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-border-default pt-2.5">
+                        <span className="text-sm text-ink-muted">Needs client confirmation</span>
                         {onUpdateRequirement && (
                           <button
                             type="button"
                             onClick={() => startEdit(item)}
                             aria-label={`Edit requirement ${item.title}`}
-                            className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-sm font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
+                            className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-sm text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
                           >
                             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Edit</span>

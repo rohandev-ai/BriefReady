@@ -76,7 +76,7 @@ export function ThemeToggle() {
     <div
       role="radiogroup"
       aria-label="Color theme"
-      className="br-surface-transition inline-flex shrink-0 items-center rounded-[10px] border border-border-default bg-subtle p-0.5"
+      className="inline-flex shrink-0 items-center rounded-lg border border-border-default bg-subtle p-0.5"
     >
       {THEME_OPTIONS.map(({ value, label, ariaLabel, icon: Icon }, index) => {
         const isSelected = preference === value
@@ -95,13 +95,13 @@ export function ThemeToggle() {
             tabIndex={isSelected ? 0 : -1}
             onClick={() => selectTheme(value)}
             onKeyDown={(event) => handleKeyDown(event, index)}
-            className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.94] ${
+            className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors ${
               isSelected
-                ? 'bg-accent text-accent-fg shadow-[var(--shadow-card)]'
+                ? 'bg-surface text-ink shadow-[var(--shadow-card)]'
                 : 'text-ink-muted hover:text-ink'
             }`}
           >
-            <Icon className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+            <Icon className="h-3.5 w-3.5" strokeWidth={1.9} aria-hidden="true" />
           </button>
         )
       })}

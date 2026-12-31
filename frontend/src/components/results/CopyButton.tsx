@@ -76,9 +76,9 @@ export function CopyButton({
 
   const variantClasses =
     variant === 'on-cover'
-      ? 'bg-brief-cover-text px-4 py-2.5 text-brief-cover font-semibold shadow-[var(--shadow-card)] hover:-translate-y-[1px] hover:bg-white active:translate-y-0 active:scale-[0.99] focus-visible:outline-brief-cover-accent'
+      ? 'bg-brief-cover-text px-4 py-2 text-brief-cover font-medium hover:opacity-90 active:scale-[0.99]'
       : variant === 'primary'
-        ? 'bg-accent px-4 py-2 text-accent-fg font-semibold shadow-[var(--shadow-card)] hover:-translate-y-[1px] hover:bg-accent-hover hover:shadow-[var(--shadow-hover)] active:translate-y-0 active:scale-[0.99]'
+        ? 'bg-accent px-4 py-2 text-accent-fg font-medium hover:bg-accent-hover active:scale-[0.99]'
         : variant === 'secondary'
           ? 'border border-border-default bg-surface px-3.5 py-2 text-ink hover:border-border-strong hover:bg-subtle'
           : 'px-2.5 py-1 text-ink-secondary hover:bg-subtle hover:text-ink'
@@ -86,7 +86,7 @@ export function CopyButton({
   const statusClasses =
     status === 'copied'
       ? variant === 'on-cover'
-        ? 'border border-brief-cover-accent bg-brief-cover-surface text-brief-cover-text'
+        ? 'border border-brief-cover-border bg-brief-cover-surface text-brief-cover-text'
         : 'border border-confirmed-border bg-confirmed-bg text-confirmed'
       : status === 'failed'
         ? 'border border-error-border bg-error-bg text-error'
@@ -99,25 +99,19 @@ export function CopyButton({
       <button
         type="button"
         onClick={handleCopy}
-        aria-label={label ? undefined : ariaLabel}
-        className={`inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] text-sm font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ${
+        aria-label={ariaLabel}
+        className={`inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-sm transition-colors ${
           status === 'idle'
             ? variantClasses
             : `${statusClasses} ${
-                variant === 'subtle'
-                  ? 'px-2.5 py-1'
-                  : variant === 'on-cover'
-                    ? 'px-4 py-2.5'
-                    : variant === 'primary'
-                      ? 'px-4 py-2'
-                      : 'px-3.5 py-2'
+                variant === 'subtle' ? 'px-2.5 py-1' : 'px-4 py-2'
               }`
         } ${className}`}
       >
         {status === 'copied' ? (
-          <Check className="br-pop h-4 w-4 shrink-0" aria-hidden="true" />
+          <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         ) : status === 'failed' ? (
-          <AlertCircle className="br-pop h-4 w-4 shrink-0" aria-hidden="true" />
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         ) : (
           <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         )}

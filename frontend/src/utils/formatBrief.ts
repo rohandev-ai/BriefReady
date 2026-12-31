@@ -1,4 +1,9 @@
-import type { AnalysisResponse, AssumptionItem, ProjectBrief } from '../types/analysis.ts'
+import type {
+  AnalysisResponse,
+  AssumptionItem,
+  ClarificationQuestion,
+  ProjectBrief,
+} from '../types/analysis.ts'
 
 export const ACCEPTANCE_CRITERIA_HEADING =
   'Proposed Acceptance Criteria — Requires Client Confirmation'
@@ -30,6 +35,15 @@ export function formatAssumptionsWarningSection(assumptions: AssumptionItem[]): 
   })
   const body = lines.length > 0 ? lines.join('\n') : 'None listed.'
   return `${ASSUMPTIONS_WARNING_HEADING}\n${ASSUMPTIONS_WARNING_NOTE}\n${body}`
+}
+
+export function formatClarificationQuestions(items: readonly ClarificationQuestion[]): string {
+  if (items.length === 0) return 'No clarification questions.'
+  return [
+    'Clarification Questions',
+    '',
+    ...items.map((item, index) => `${index + 1}. ${item.question.trim()}`),
+  ].join('\n')
 }
 
 export function formatCompleteProjectBrief(

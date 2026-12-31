@@ -145,6 +145,16 @@ function App() {
     setIsPreviewFixture(true)
   }
 
+  const handleCancelAnalysis = () => {
+    abortControllerRef.current?.abort()
+    abortControllerRef.current = null
+    inFlightRef.current = false
+    setIsAnalyzing(false)
+    setApiError(null)
+    setNotice('Analysis canceled. Edit your request or submit again whenever you are ready.')
+    textareaRef.current?.focus()
+  }
+
   const handleBackToInput = () => {
     abortControllerRef.current?.abort()
     abortControllerRef.current = null
@@ -233,7 +243,11 @@ function App() {
         Skip to main content
       </a>
 
-      <Navbar activeView={activeView} onNavigateHome={handleBackToInput} />
+      <Navbar
+        activeView={activeView}
+        onNavigateHome={handleBackToInput}
+        onPreviewFixture={handleOpenFixturePreview}
+      />
 
       <main className="flex-1">
         {originalAnalysis && editedAnalysis ? (
@@ -251,10 +265,7 @@ function App() {
           />
         ) : (
           <div className="flex flex-col">
-            <HeroSection
-              onStartAnalyzing={() => textareaRef.current?.focus()}
-              onPreviewFixture={handleOpenFixturePreview}
-            />
+            <HeroSection />
 
             <RequestInputCard
               value={requestText}
@@ -268,6 +279,8 @@ function App() {
               onChange={handleRequestChange}
               onClear={handleClear}
               onSubmit={handleSubmit}
+              onCancel={handleCancelAnalysis}
+              onPreviewFixture={handleOpenFixturePreview}
             />
 
             <OutputOverview />

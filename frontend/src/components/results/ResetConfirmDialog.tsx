@@ -41,20 +41,20 @@ export function ResetConfirmDialog({ open, onConfirm, onCancel }: ResetConfirmDi
       aria-labelledby="reset-dialog-title"
       aria-describedby="reset-dialog-description"
       onClose={handleClose}
-      className="m-auto w-[min(calc(100%-2rem),27rem)] rounded-xl border border-border-default bg-elevated p-0 text-ink shadow-[var(--shadow-dialog)]"
+      className="m-auto w-[min(calc(100%-2rem),26rem)] rounded-xl border border-border-default bg-elevated p-0 text-ink shadow-[var(--shadow-dialog)]"
     >
-      <div className="p-5 sm:p-6">
+      <div className="p-6">
         <div className="flex items-start gap-3.5">
           <span
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-unclear-border bg-unclear-bg text-unclear"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-default bg-subtle text-ink"
             aria-hidden="true"
           >
-            <RotateCcw className="h-4 w-4" strokeWidth={2} />
+            <RotateCcw className="h-4 w-4" strokeWidth={1.9} />
           </span>
           <div>
             <h2
               id="reset-dialog-title"
-              className="font-display text-lg font-bold tracking-[-0.015em] text-ink"
+              className="text-base font-semibold tracking-[-0.01em] text-ink"
             >
               Reset all edits?
             </h2>
@@ -62,8 +62,8 @@ export function ResetConfirmDialog({ open, onConfirm, onCancel }: ResetConfirmDi
               id="reset-dialog-description"
               className="mt-1.5 text-sm leading-relaxed text-ink-secondary"
             >
-              This will restore the original requirements, project brief, and clarification
-              questions and clear all deliverable checkmarks. This cannot be undone.
+              This restores the original requirements, project brief, and clarification questions
+              and clears all deliverable checkmarks. This cannot be undone.
             </p>
           </div>
         </div>
@@ -73,14 +73,14 @@ export function ResetConfirmDialog({ open, onConfirm, onCancel }: ResetConfirmDi
             type="submit"
             value="cancel"
             autoFocus
-            className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-[10px] border border-border-default bg-surface px-4 py-2 text-sm font-medium text-ink-secondary transition-colors hover:border-border-strong hover:bg-subtle hover:text-ink"
+            className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-lg border border-border-default bg-surface px-4 py-2 text-sm font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink"
           >
             Cancel
           </button>
           <button
             type="submit"
             value="confirm"
-            className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-[10px] border border-error-border bg-error-bg px-4 py-2 text-sm font-semibold text-error transition-colors hover:border-error"
+            className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-lg border border-error-border bg-error-bg px-4 py-2 text-sm font-medium text-error transition-colors hover:border-error"
           >
             Reset edits
           </button>

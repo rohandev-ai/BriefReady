@@ -1,58 +1,40 @@
-import {
-  AlertCircle,
-  AlertTriangle,
-  CheckCircle2,
-  ShieldAlert,
-  type LucideIcon,
-} from 'lucide-react'
 import type { PriorityLevel, RequirementStatus } from '../../types/analysis.ts'
 
-interface StatusConfig {
-  label: string
-  icon: LucideIcon
-  className: string
-}
-
-const REQUIREMENT_STATUS_MAP: Record<RequirementStatus, StatusConfig> = {
+const REQUIREMENT_STATUS_MAP: Record<RequirementStatus, { label: string; dotClass: string }> = {
   confirmed: {
     label: 'Confirmed',
-    icon: CheckCircle2,
-    className: 'border-confirmed-border bg-confirmed-bg text-confirmed',
+    dotClass: 'bg-confirmed-accent',
   },
   unclear: {
     label: 'Unclear',
-    icon: AlertTriangle,
-    className: 'border-unclear-border bg-unclear-bg text-unclear',
+    dotClass: 'bg-unclear-accent',
   },
   missing: {
     label: 'Missing',
-    icon: AlertCircle,
-    className: 'border-missing-border bg-missing-bg text-missing',
+    dotClass: 'bg-missing-accent',
   },
 }
 
-const PRIORITY_STYLE_MAP: Record<PriorityLevel, { label: string; className: string }> = {
+const PRIORITY_STYLE_MAP: Record<PriorityLevel, { label: string; dotClass: string }> = {
   high: {
     label: 'High',
-    className: 'border-missing-border bg-missing-bg text-missing',
+    dotClass: 'bg-missing-accent',
   },
   medium: {
     label: 'Medium',
-    className: 'border-unclear-border bg-unclear-bg text-unclear',
+    dotClass: 'bg-unclear-accent',
   },
   low: {
     label: 'Low',
-    className: 'border-border-default bg-subtle text-ink-secondary',
+    dotClass: 'bg-border-strong',
   },
 }
 
 export function RequirementStatusBadge({ status }: { status: RequirementStatus }) {
-  const { label, icon: Icon, className } = REQUIREMENT_STATUS_MAP[status]
+  const { label, dotClass } = REQUIREMENT_STATUS_MAP[status]
   return (
-    <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border px-2.5 py-0.5 text-sm font-medium ${className}`}
-    >
-      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border-default bg-surface px-2.5 py-0.5 text-sm font-medium text-ink">
+      <span className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />
       <span>{label}</span>
     </span>
   )
@@ -65,11 +47,10 @@ export function PriorityBadge({
   level: PriorityLevel
   prefix?: string
 }) {
-  const { label, className } = PRIORITY_STYLE_MAP[level]
+  const { label, dotClass } = PRIORITY_STYLE_MAP[level]
   return (
-    <span
-      className={`inline-flex shrink-0 items-center gap-1 rounded-[8px] border px-2.5 py-0.5 text-sm font-medium ${className}`}
-    >
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border-default bg-subtle px-2.5 py-0.5 text-sm font-medium text-ink-secondary">
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />
       <span className="sr-only">{prefix}: </span>
       <span>
         {label} {prefix.toLowerCase()}
@@ -80,16 +61,15 @@ export function PriorityBadge({
 
 export function AssumptionBadge() {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-dashed border-assumption-border bg-assumption-bg px-2.5 py-0.5 text-sm font-medium text-assumption">
-      <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span>Warning: Unsupported assumption</span>
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-dashed border-border-strong bg-surface px-2.5 py-0.5 text-sm font-medium text-ink">
+      <span>Do not assume</span>
     </span>
   )
 }
 
 export function CategoryTag({ label }: { label: string }) {
   return (
-    <span className="inline-flex shrink-0 items-center rounded-[8px] border border-border-default bg-subtle px-2.5 py-0.5 text-sm font-medium capitalize text-ink-muted">
+    <span className="inline-flex shrink-0 items-center rounded-md border border-border-default bg-subtle px-2 py-0.5 text-sm capitalize text-ink-muted">
       {label}
     </span>
   )

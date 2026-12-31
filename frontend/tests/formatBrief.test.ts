@@ -9,6 +9,7 @@ import {
   ASSUMPTIONS_WARNING_NOTE,
   formatAssumptionsWarningSection,
   formatBriefListSection,
+  formatClarificationQuestions,
   formatCompleteProjectBrief,
   isBriefFieldModified,
 } from '../src/utils/formatBrief.ts'
@@ -183,5 +184,40 @@ describe('Missing vs unclear fixture classification', () => {
       assert.equal(item.status, 'missing')
       assert.equal(item.evidence, null, `Expected null evidence on missing item ${item.id}`)
     }
+  })
+})
+
+describe('Clarification questions copy formatting', () => {
+  it('formats numbered questions cleanly without exposing internal IDs', () => {
+    const formatted = formatClarificationQuestions([
+      {
+        id: 'q-1',
+        question: 'Which payment provider should we integrate?',
+        priority: 'high',
+        related_area: 'Payments',
+      },
+      {
+        id: 'q-2',
+        question: 'Who will supply final copy and photography?',
+        priority: 'medium',
+        related_area: 'Content',
+      },
+    ])
+
+    assert.equal(
+      formatted,
+      [
+        'Clarification Questions',
+        '',
+        '1. Which payment provider should we integrate?',
+        '2. Who will supply final copy and photography?',
+      ].join('\n'),
+    )
+    assert.ok(!formatted.includes('q-1'))
+    assert.ok(!formatted.includes('q-2'))
+  })
+
+  it('returns a clear fallback when no questions exist', () => {
+    assert.equal(formatClarificationQuestions([]), 'No clarification questions.')
   })
 })

@@ -1,4 +1,3 @@
-import { ClipboardList } from 'lucide-react'
 import type {
   AssumptionItem,
   ClarificationQuestion,
@@ -43,31 +42,28 @@ export function DeliverablesChecklistSection({
   const percent = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100)
 
   return (
-    <section id="deliverables-checklist" aria-labelledby={headingId} className="scroll-mt-24">
+    <section id="deliverables-checklist" aria-labelledby={headingId} className="scroll-mt-20">
       <div className="mb-4">
         <SectionHeader
           headingId={headingId}
           title="Deliverables checklist"
-          description="Track project delivery locally without modifying the original analysis response."
-          icon={ClipboardList}
-          iconClassName="border-accent-border bg-accent-subtle text-accent"
+          description="Track completion locally without altering the original analysis."
           count={totalCount}
           countLabel={totalCount === 1 ? 'deliverable' : 'deliverables'}
         />
       </div>
 
       {totalCount === 0 ? (
-        <p className="rounded-xl border border-dashed border-border-strong bg-surface/70 px-5 py-6 text-base text-ink-muted">
+        <p className="rounded-xl border border-dashed border-border-strong bg-surface/60 px-5 py-6 text-base text-ink-muted">
           No deliverables listed yet.
         </p>
       ) : (
         <div className="overflow-hidden rounded-xl border border-border-default bg-surface shadow-[var(--shadow-card)]">
-          {/* Tracker header + animated progress bar */}
-          <div className="border-b border-border-default bg-subtle px-5 py-4">
+          <div className="border-b border-border-default bg-subtle/55 px-5 py-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="font-semibold text-ink">Project delivery progress</span>
-              <span className="font-semibold text-accent-interactive tabular-nums">
-                {completedCount} of {totalCount} completed ({percent}%)
+              <span className="font-medium text-ink-secondary">Progress</span>
+              <span className="font-mono text-xs text-ink tabular-nums">
+                {completedCount} / {totalCount} ({percent}%)
               </span>
             </div>
             <div
@@ -77,22 +73,13 @@ export function DeliverablesChecklistSection({
               aria-valuemax={totalCount}
               aria-valuenow={completedCount}
               aria-valuetext={`${completedCount} of ${totalCount} deliverables completed`}
-              className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-border-default"
+              className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-border-default"
             >
               <div
                 className="h-full rounded-full bg-accent transition-[width] duration-300 ease-out"
                 style={{ width: `${percent}%` }}
               />
             </div>
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="hidden grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-4 border-b border-border-default bg-canvas/70 px-5 py-2 text-sm font-medium text-ink-muted sm:grid"
-          >
-            <span>Done</span>
-            <span>Deliverable</span>
-            <span>Phase &amp; state</span>
           </div>
 
           <ul role="list" className="divide-y divide-border-default">
@@ -104,29 +91,41 @@ export function DeliverablesChecklistSection({
               return (
                 <li
                   key={item.id}
-                  className={`grid grid-cols-[2.25rem_minmax(0,1fr)] gap-3 p-4 transition-colors duration-150 sm:grid-cols-[2.25rem_minmax(0,1fr)_auto] sm:items-start sm:gap-4 sm:p-5 ${
-                    isCompleted ? 'bg-subtle/45' : 'bg-surface hover:bg-subtle/25'
+                  className={`flex items-start gap-3.5 p-5 transition-colors ${
+                    isCompleted ? 'bg-subtle/40' : 'bg-surface hover:bg-subtle/25'
                   }`}
                 >
-                  <div className="flex items-start justify-start pt-0.5 sm:justify-center">
-                    <input
-                      id={checkboxId}
-                      type="checkbox"
-                      checked={isCompleted}
-                      onChange={() => onToggleComplete(item.id)}
-                      className="br-checkbox h-4.5 w-4.5 shrink-0 cursor-pointer rounded border-border-strong accent-accent"
-                    />
-                  </div>
+                  <input
+                    id={checkboxId}
+                    type="checkbox"
+                    checked={isCompleted}
+                    onChange={() => onToggleComplete(item.id)}
+                    className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-border-strong accent-accent"
+                  />
 
-                  <div className="min-w-0">
-                    <label
-                      htmlFor={checkboxId}
-                      className={`cursor-pointer font-display text-base font-semibold tracking-[-0.01em] transition-colors ${
-                        isCompleted ? 'text-ink-muted line-through' : 'text-ink'
-                      }`}
-                    >
-                      {item.title}
-                    </label>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <label
+                        htmlFor={checkboxId}
+                        className={`cursor-pointer text-base font-medium tracking-[-0.01em] transition-colors ${
+                          isCompleted ? 'text-ink-muted line-through' : 'text-ink'
+                        }`}
+                      >
+                        {item.title}
+                      </label>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {isCompleted && (
+                          <span className="inline-flex items-center gap-1.5 rounded-md border border-border-default bg-surface px-2 py-0.5 text-sm text-ink-secondary">
+                            <span
+                              className="h-1.5 w-1.5 rounded-full bg-confirmed-accent"
+                              aria-hidden="true"
+                            />
+                            Done
+                          </span>
+                        )}
+                        {item.phase && <CategoryTag label={item.phase} />}
+                      </div>
+                    </div>
 
                     {item.description && (
                       <p className="mt-1 max-w-[68ch] text-base leading-relaxed text-ink-secondary">
@@ -135,24 +134,11 @@ export function DeliverablesChecklistSection({
                     )}
 
                     {dependencyLabels.length > 0 && (
-                      <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                        <span className="font-semibold text-ink-secondary">Depends on: </span>
+                      <p className="mt-2 text-sm text-ink-muted">
+                        <span className="font-medium text-ink-secondary">Depends on: </span>
                         {dependencyLabels.join(', ')}
                       </p>
                     )}
-                  </div>
-
-                  <div className="col-start-2 flex flex-wrap items-center gap-1.5 sm:col-start-auto sm:flex-col sm:items-end">
-                    <span
-                      className={`inline-flex items-center rounded-[8px] border px-2.5 py-0.5 text-sm font-medium ${
-                        isCompleted
-                          ? 'br-pop border-confirmed-border bg-confirmed-bg text-confirmed'
-                          : 'border-border-default bg-subtle text-ink-muted'
-                      }`}
-                    >
-                      {isCompleted ? 'Completed' : 'Pending'}
-                    </span>
-                    {item.phase && <CategoryTag label={item.phase} />}
                   </div>
                 </li>
               )
