@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test'
 import { AnalysisApiError, analyzeProjectRequest } from '../src/services/analysisApi.ts'
 import type { AnalysisResponse } from '../src/types/analysis.ts'
 
-const EXPECTED_ENDPOINT = 'http://127.0.0.1:8000/api/v1/analyze'
+const EXPECTED_ENDPOINT = '/api/v1/analyze'
 
 const BAKERY_REQUEST =
   'Build a bakery website where customers can browse cakes and submit custom order inquiries.'

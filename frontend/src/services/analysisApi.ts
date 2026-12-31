@@ -1,6 +1,5 @@
 import type { AnalysisResponse } from '../types/analysis.ts'
 
-const DEFAULT_API_BASE_URL = 'http://127.0.0.1:8000'
 const REQUEST_TIMEOUT_MS = 55_000
 
 export class AnalysisApiError extends Error {
@@ -29,8 +28,11 @@ export class AnalysisApiError extends Error {
 
 function getApiBaseUrl(): string {
   const configured = import.meta.env?.VITE_API_BASE_URL
-  const raw = typeof configured === 'string' && configured.trim() ? configured : DEFAULT_API_BASE_URL
-  return raw.trim().replace(/\/+$/, '')
+  if (typeof configured === 'string' && configured.trim()) {
+    return configured.trim().replace(/\/+$/, '')
+  }
+  // Default to same-origin relative URLs (Vercel Services rewrites & Vite dev proxy).
+  return ''
 }
 
 function extractSafeDetail(payload: unknown): string | null {
